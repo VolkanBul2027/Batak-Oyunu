@@ -9,7 +9,7 @@
       --felt: #0c4224;
       --felt-dark: #062414;
       --gold: #f4b942;
-      --gold-glow: rgba(244, 185, 66, 0.6);
+      --gold-glow: rgba(244, 185, 66, 0.72);
       --card-white: #ffffff;
       --wood: #411e0a;
     }
@@ -25,7 +25,6 @@
       padding: 8px;
     }
 
-    /* Giriş Ekranı */
     .lobby-box {
       max-width: 380px;
       margin: auto;
@@ -37,205 +36,101 @@
       text-align: center;
     }
     .lobby-box h1 { font-size: 1.9rem; color: var(--gold); margin-bottom: 14px; }
-    .avatar-picker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
+    .avatar-picker { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
     .avatar-preview {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 2px solid var(--gold);
-      background: rgba(0,0,0,0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--gold);
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--gold);
+      background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 800; color: var(--gold); overflow: hidden; flex-shrink: 0;
     }
     .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-actions { display: flex; flex-direction: column; gap: 6px; }
     .mini-btn {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px; padding: 7px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-
     .lobby-box input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(0,0,0,0.45);
-      color: #fff;
-      font-size: 16px;
-      margin-bottom: 10px;
-      text-align: center;
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.45); color: #fff; font-size: 16px; margin-bottom: 10px; text-align: center;
     }
     .lobby-box button.main-btn {
-      background: linear-gradient(135deg, var(--gold), #d29113);
-      color: #0d1a12;
-      font-weight: bold;
-      border: 0;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      cursor: pointer;
-      width: 100%;
+      background: linear-gradient(135deg, var(--gold), #d29113); color: #0d1a12;
+      font-weight: bold; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; cursor: pointer; width: 100%;
     }
     .lobby-box .sec-btn { background: rgba(255,255,255,0.12); color: #fff; margin-top: 6px; }
     .error-msg { color: #ff5252; font-size: 0.85rem; margin-top: 8px; font-weight: bold; }
 
-    /* Oyun Ekranı */
     #game { display: none; flex: 1; flex-direction: column; gap: 6px; position: relative; height: 100%; }
-
     .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0,0,0,0.55);
-      padding: 7px 10px;
-      border-radius: 12px;
-      font-size: 0.78rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.55); padding: 7px 10px; border-radius: 12px; font-size: 0.78rem;
       border: 1px solid rgba(255,255,255,0.1);
     }
     .badge { background: var(--gold); color: #111; padding: 2px 7px; border-radius: 6px; font-weight: bold; }
     .top-btn {
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      position: relative;
+      background: rgba(255,255,255,0.15); color: #fff; border: 0; border-radius: 8px;
+      padding: 5px 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; position: relative;
     }
     .unread-dot {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      background: #ff3b30;
-      color: #fff;
-      font-size: 0.62rem;
-      min-width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
+      position: absolute; top: -4px; right: -4px; background: #ff3b30; color: #fff;
+      font-size: 0.62rem; min-width: 16px; height: 16px; border-radius: 999px;
+      display: none; align-items: center; justify-content: center; padding: 0 4px;
     }
 
-    /* Çuha Masa */
     .table-felt {
-      flex: 1;
-      position: relative;
+      flex: 1; position: relative;
       background: radial-gradient(circle, var(--felt) 35%, var(--felt-dark) 100%);
-      border: 10px solid var(--wood);
-      outline: 2px solid #5a2c11;
-      border-radius: 34px;
+      border: 10px solid var(--wood); outline: 2px solid #5a2c11; border-radius: 34px;
       box-shadow: inset 0 0 50px rgba(0,0,0,0.9), 0 8px 25px rgba(0,0,0,0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 2px 0;
+      display: flex; align-items: center; justify-content: center; margin: 2px 0;
     }
 
-    /* Oyuncu Koltukları */
     .seat {
-      position: absolute;
-      background: rgba(4, 21, 12, 0.88);
-      border: 1.5px solid rgba(255,255,255,0.22);
-      border-radius: 14px;
-      padding: 6px 8px;
-      font-size: 0.72rem;
-      width: 102px;
-      text-align: center;
-      z-index: 10;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      position: absolute; background: rgba(4, 21, 12, 0.88);
+      border: 1.5px solid rgba(255,255,255,0.22); border-radius: 14px; padding: 6px 8px;
+      font-size: 0.72rem; width: 104px; text-align: center; z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: all 0.25s ease;
     }
-    .seat.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 15px var(--gold-glow);
-      background: rgba(18, 56, 31, 0.94);
+    .seat.active { border-color: var(--gold); box-shadow: 0 0 15px var(--gold-glow); background: rgba(18, 56, 31, 0.94); }
+    .seat.winner {
+      border-color: #ffe066;
+      box-shadow: 0 0 24px #ffd43b, inset 0 0 10px rgba(255, 212, 59, 0.5);
+      transform: translate(-50%, 0) scale(1.06);
     }
+    .seat-west.winner { transform: translateY(-50%) scale(1.06); }
+    .seat-east.winner { transform: translateY(-50%) scale(1.06); }
+    .seat.offline { opacity: 0.55; border-style: dashed; }
     .seat-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      margin: 0 auto 3px;
-      border: 1.5px solid var(--gold);
-      background: rgba(255,255,255,0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-      color: var(--gold);
-      overflow: hidden;
+      width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 3px;
+      border: 1.5px solid var(--gold); background: rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
+      font-size: 0.85rem; color: var(--gold); overflow: hidden;
     }
     .seat-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .seat .name { font-weight: bold; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .seat .score { color: var(--gold); font-weight: bold; font-size: 0.68rem; }
     .seat .trick-count { font-size: 0.63rem; color: #a4f4b2; }
     .seat .turn-badge {
-      font-size: 0.6rem;
-      color: #111;
-      background: var(--gold);
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-weight: bold;
-      display: none;
-      margin-top: 2px;
+      font-size: 0.58rem; color: #111; background: var(--gold); padding: 1px 5px;
+      border-radius: 4px; font-weight: bold; display: none; margin-top: 2px;
     }
     .seat.active .turn-badge { display: inline-block; }
+    .seat .win-badge {
+      font-size: 0.58rem; color: #111; background: #ffe066; padding: 1px 5px;
+      border-radius: 4px; font-weight: 800; display: none; margin-top: 2px;
+    }
+    .seat.winner .win-badge { display: inline-block; }
 
-    /* Konuşma Balonu */
     .speech-bubble {
-      position: absolute;
-      bottom: calc(100% + 6px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: #fff;
-      color: #111;
-      padding: 6px 9px;
-      border-radius: 12px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      max-width: 165px;
-      width: max-content;
-      word-break: break-word;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-      z-index: 30;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background: #fff; color: #111; padding: 6px 9px; border-radius: 12px;
+      font-size: 0.72rem; font-weight: 600; max-width: 165px; width: max-content;
+      word-break: break-word; box-shadow: 0 6px 16px rgba(0,0,0,0.45); z-index: 30;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .speech-bubble.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(-2px);
-    }
+    .speech-bubble.show { opacity: 1; transform: translateX(-50%) translateY(-2px); }
     .speech-bubble::after {
-      content: "";
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      border: 6px solid transparent;
-      border-top-color: #fff;
+      content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 6px solid transparent; border-top-color: #fff;
     }
 
     .seat-north { top: 8px; left: 50%; transform: translateX(-50%); }
@@ -243,25 +138,18 @@
     .seat-east { right: 8px; top: 50%; transform: translateY(-50%); }
     .seat-south { bottom: 8px; left: 50%; transform: translateX(-50%); }
 
-    /* Ortadaki Kart Alanı */
     .center-trick {
-      position: relative;
-      width: 170px;
-      height: 170px;
-      background: rgba(0, 0, 0, 0.16);
-      border: 1px dashed rgba(255,255,255,0.16);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 174px; height: 174px; background: rgba(0, 0, 0, 0.16);
+      border: 1px dashed rgba(255,255,255,0.16); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
     }
     .center-info {
-      position: absolute;
-      text-align: center;
-      font-size: 0.65rem;
-      color: rgba(255,255,255,0.35);
-      font-weight: bold;
-      pointer-events: none;
+      position: absolute; text-align: center; font-size: 0.66rem; color: rgba(255,255,255,0.55);
+      font-weight: 700; pointer-events: none; padding: 4px 8px; border-radius: 8px;
+    }
+    .center-info.winner-banner {
+      background: rgba(244, 185, 66, 0.95); color: #111; z-index: 15;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
     }
     .played-card { position: absolute; width: 50px; height: 72px; z-index: 2; }
     .played-north { top: 4px; left: 50%; transform: translateX(-50%); }
@@ -269,178 +157,88 @@
     .played-east { right: 4px; top: 50%; transform: translateY(-50%); }
     .played-south { bottom: 4px; left: 50%; transform: translateX(-50%); }
 
-    /* Kart Tasarımı */
     .card {
-      background: var(--card-white);
-      color: #111;
-      width: 50px;
-      height: 72px;
-      border-radius: 7px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-      border: 1px solid #c0c0c0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 4px 5px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      user-select: none;
-      position: relative;
+      background: var(--card-white); color: #111; width: 50px; height: 72px; border-radius: 7px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.4); border: 1px solid #c0c0c0;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 4px 5px;
+      font-weight: 800; font-size: 0.92rem; user-select: none; position: relative;
     }
     .card.red { color: #cc1111; }
     .card .suit-center { align-self: center; font-size: 1.4rem; line-height: 1; }
     .card .suit-corner, .card .suit-bottom { font-size: 0.8rem; line-height: 1; }
     .card .suit-bottom { transform: rotate(180deg); }
     .card .player-tag {
-      position: absolute;
-      bottom: -14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,0.85);
-      color: #fff;
-      font-size: 0.55rem;
-      padding: 1px 4px;
-      border-radius: 4px;
-      white-space: nowrap;
+      position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.85); color: #fff; font-size: 0.55rem; padding: 1px 4px;
+      border-radius: 4px; white-space: nowrap;
     }
 
-    /* Aksiyon Paneli */
     .action-panel {
-      background: rgba(0,0,0,0.55);
-      border-radius: 12px;
-      padding: 7px;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-      z-index: 20;
+      background: rgba(0,0,0,0.55); border-radius: 12px; padding: 7px; display: flex;
+      gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 20;
     }
     .action-panel button {
-      background: var(--gold);
-      color: #111;
-      border: 0;
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--gold); color: #111; border: 0; border-radius: 9px;
+      padding: 7px 11px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
     .action-panel button.sec-btn { background: rgba(255,255,255,0.16); color: #fff; }
 
-    /* El */
     .my-hand-container {
-      background: rgba(5, 22, 13, 0.85);
-      border-radius: 16px;
-      padding: 8px;
+      background: rgba(5, 22, 13, 0.85); border-radius: 16px; padding: 8px;
       border: 1px solid rgba(255,255,255,0.12);
     }
     .hand-title { font-size: 0.76rem; color: #ccc; margin-bottom: 5px; text-align: center; font-weight: 600; }
     .hand-scroll {
-      display: flex;
-      gap: 4px;
-      justify-content: center;
-      overflow-x: auto;
-      padding: 4px 0 8px;
-      scrollbar-width: none;
+      display: flex; gap: 4px; justify-content: center; overflow-x: auto;
+      padding: 4px 0 8px; scrollbar-width: none;
     }
     .hand-scroll::-webkit-scrollbar { display: none; }
     .playable-card { cursor: pointer; transition: transform 0.15s; }
     .playable-card:active { transform: translateY(-12px); }
 
-    /* Kalıcı Chat Çekmecesi */
     .chat-drawer {
-      position: fixed;
-      right: 10px;
-      bottom: 10px;
-      width: min(340px, calc(100vw - 20px));
-      height: 360px;
-      background: #081d12;
-      border: 1.5px solid var(--gold);
-      border-radius: 16px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.75);
-      display: none;
-      flex-direction: column;
-      z-index: 60;
-      overflow: hidden;
+      position: fixed; right: 10px; bottom: 10px; width: min(340px, calc(100vw - 20px));
+      height: 360px; background: #081d12; border: 1.5px solid var(--gold); border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.75); display: none; flex-direction: column;
+      z-index: 60; overflow: hidden;
     }
     .chat-drawer.open { display: flex; }
     .chat-header {
-      background: rgba(0,0,0,0.45);
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 0.88rem;
+      background: rgba(0,0,0,0.45); padding: 10px 12px; display: flex;
+      justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.88rem;
       border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .chat-item {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      background: rgba(255,255,255,0.06);
-      padding: 7px 9px;
-      border-radius: 10px;
-      font-size: 0.8rem;
+      display: flex; gap: 8px; align-items: flex-start; background: rgba(255,255,255,0.06);
+      padding: 7px 9px; border-radius: 10px; font-size: 0.8rem;
     }
     .chat-mini-avatar {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(244,185,66,0.2);
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 50%; background: rgba(244,185,66,0.2);
+      color: var(--gold); display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; overflow: hidden; flex-shrink: 0;
     }
     .chat-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .chat-meta { font-size: 0.7rem; color: var(--gold); font-weight: 700; }
     .chat-time { color: #8fa899; font-weight: 400; margin-left: 4px; }
     .chat-form {
-      display: flex;
-      gap: 6px;
-      padding: 8px;
-      background: rgba(0,0,0,0.4);
+      display: flex; gap: 6px; padding: 8px; background: rgba(0,0,0,0.4);
       border-top: 1px solid rgba(255,255,255,0.1);
     }
     .chat-form input {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.45);
-      color: #fff;
-      font-size: 0.85rem;
+      flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.45); color: #fff; font-size: 0.85rem;
     }
     .chat-form button {
-      background: var(--gold);
-      color: #111;
-      border: 0;
-      border-radius: 10px;
-      padding: 0 12px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--gold); color: #111; border: 0; border-radius: 10px;
+      padding: 0 12px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- Giriş Ekranı -->
   <div id="lobby" class="lobby-box">
     <h1>♠ Batak Masası ♣</h1>
-
     <div class="avatar-picker">
       <div id="avatarPreview" class="avatar-preview">?</div>
       <div class="avatar-actions">
@@ -449,7 +247,6 @@
       </div>
       <input id="avatarInput" type="file" accept="image/*" style="display:none" onchange="handleAvatarFile(event)" />
     </div>
-
     <input id="nameInput" placeholder="Adınızı Yazın" maxlength="12" oninput="updateAvatarFallback()" />
     <button class="main-btn" onclick="createRoom()">Masa Kur</button>
     <div style="margin: 10px 0; color: #aaa; font-size: 0.82rem;">veya</div>
@@ -458,16 +255,15 @@
     <div id="lobbyMsg" class="error-msg"></div>
   </div>
 
-  <!-- Oyun Ekranı -->
   <div id="game">
     <div class="top-bar">
       <div>ODA: <span id="roomCodeText" class="badge">-</span></div>
       <div id="trumpDisplay">Koz: <b>-</b></div>
       <div id="bidDisplay">İhale: <b>-</b></div>
       <div style="display:flex; gap:5px;">
+        <button id="soundBtn" class="top-btn" onclick="toggleSound()">🔊 Ses</button>
         <button class="top-btn" onclick="toggleChat()">
-          Sohbet
-          <span id="unreadBadge" class="unread-dot">0</span>
+          Sohbet <span id="unreadBadge" class="unread-dot">0</span>
         </button>
         <button class="top-btn" onclick="copyCode()">Paylaş</button>
       </div>
@@ -481,6 +277,7 @@
         <div class="score" id="score-north">0 Puan</div>
         <div class="trick-count" id="stat-north">El: 0</div>
         <div class="turn-badge" id="badge-north">SIRA ONDA</div>
+        <div class="win-badge">🏆 ELİ ALDI</div>
       </div>
 
       <div id="seat-west" class="seat seat-west">
@@ -490,6 +287,7 @@
         <div class="score" id="score-west">0 Puan</div>
         <div class="trick-count" id="stat-west">El: 0</div>
         <div class="turn-badge" id="badge-west">SIRA ONDA</div>
+        <div class="win-badge">🏆 ELİ ALDI</div>
       </div>
 
       <div id="seat-east" class="seat seat-east">
@@ -499,6 +297,7 @@
         <div class="score" id="score-east">0 Puan</div>
         <div class="trick-count" id="stat-east">El: 0</div>
         <div class="turn-badge" id="badge-east">SIRA ONDA</div>
+        <div class="win-badge">🏆 ELİ ALDI</div>
       </div>
 
       <div id="seat-south" class="seat seat-south">
@@ -508,10 +307,11 @@
         <div class="score" id="score-south">0 Puan</div>
         <div class="trick-count" id="stat-south">El: 0</div>
         <div class="turn-badge" id="badge-south">SIRA SENDE</div>
+        <div class="win-badge">🏆 ELİ ALDI</div>
       </div>
 
       <div class="center-trick">
-        <div class="center-info">BATAK<br>MASASI</div>
+        <div id="centerLabel" class="center-info">BATAK<br>MASASI</div>
         <div id="played-north" class="played-card played-north"></div>
         <div id="played-west" class="played-card played-west"></div>
         <div id="played-east" class="played-card played-east"></div>
@@ -527,7 +327,6 @@
     </div>
   </div>
 
-  <!-- Kalıcı Masa Sohbeti -->
   <div id="chatDrawer" class="chat-drawer">
     <div class="chat-header">
       <span>💬 Masa Sohbeti</span>
@@ -547,6 +346,9 @@
     let myAvatar = null;
     let chatOpen = false;
     let unreadCount = 0;
+    let prevTrickLen = 0;
+    let prevWinnerUntil = null;
+    let prevPhase = null;
     const bubbleTimers = {};
     const positions = ["south", "west", "north", "east"];
 
@@ -554,25 +356,165 @@
     const rankLbl = { 11: "J", 12: "Q", 13: "K", 14: "A" };
     const isRed = (s) => s === "hearts" || s === "diamonds";
 
+    // --- Web Audio Ses Motoru ---
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function unlockAudio() {
+      if (!soundEnabled) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 Ses" : "🔇 Kapalı";
+      if (soundEnabled) {
+        unlockAudio();
+        playCardSound();
+      }
+    }
+
+    function playCardSound() {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1800, now);
+      filter.Q.setValueAtTime(1.2, now);
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.28, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noise.start(now);
+
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.06);
+      oscGain.gain.setValueAtTime(0.14, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(oscGain);
+      oscGain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    function playTrickWinSound(isMe) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = isMe ? [523.25, 659.25, 783.99] : [392.0, 349.23];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isMe ? "triangle" : "sine";
+        const t = now + idx * 0.09;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(isMe ? 0.16 : 0.09, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+    }
+
+    function playRoundWinSound(isWinner) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const melody = isWinner
+        ? [523.25, 659.25, 783.99, 1046.5]
+        : [392.0, 369.99, 349.23, 329.63];
+      melody.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isWinner ? "triangle" : "sine";
+        const t = now + idx * 0.14;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(isWinner ? 0.2 : 0.11, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.44);
+      });
+    }
+
+    document.addEventListener("pointerdown", unlockAudio, { once: false, passive: true });
+
     const params = new URLSearchParams(location.search);
     if (params.get("room")) codeInput.value = params.get("room").toUpperCase();
+
+    function getSavedSession(code) {
+      try {
+        const raw = localStorage.getItem("batak_session");
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!code || parsed.code === code.toUpperCase()) return parsed;
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(code, playerId) {
+      try {
+        localStorage.setItem("batak_session", JSON.stringify({ code, playerId }));
+      } catch {}
+    }
+
+    socket.on("session", ({ code, playerId }) => saveSession(code, playerId));
+
+    socket.on("connect", () => {
+      const saved = getSavedSession(params.get("room"));
+      if (state && state.code) {
+        const mySaved = getSavedSession(state.code);
+        if (mySaved?.playerId) {
+          socket.emit("joinRoom", {
+            code: state.code,
+            name: nameInput.value.trim(),
+            avatar: myAvatar,
+            sessionToken: mySaved.playerId,
+          });
+        }
+      } else if (saved?.code && saved?.playerId && params.get("room")) {
+        socket.emit("joinRoom", { code: saved.code, sessionToken: saved.playerId });
+      }
+    });
 
     function initials(name) {
       const n = (name || "").trim();
       return n ? n.slice(0, 2).toUpperCase() : "?";
     }
-
     function updateAvatarFallback() {
-      if (myAvatar) return;
-      avatarPreview.textContent = initials(nameInput.value);
+      if (!myAvatar) avatarPreview.textContent = initials(nameInput.value);
     }
-
     function clearAvatar() {
       myAvatar = null;
       avatarInput.value = "";
       updateAvatarFallback();
     }
-
     function handleAvatarFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -581,13 +523,10 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = 160;
-          canvas.height = 160;
+          canvas.width = 160; canvas.height = 160;
           const ctx = canvas.getContext("2d");
           const size = Math.min(img.width, img.height);
-          const sx = (img.width - size) / 2;
-          const sy = (img.height - size) / 2;
-          ctx.drawImage(img, sx, sy, size, size, 0, 0, 160, 160);
+          ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 160, 160);
           myAvatar = canvas.toDataURL("image/jpeg", 0.72);
           avatarPreview.innerHTML = `<img src="${myAvatar}" alt="avatar" />`;
         };
@@ -595,41 +534,34 @@
       };
       reader.readAsDataURL(file);
     }
-
     function validateName() {
       const name = nameInput.value.trim();
-      if (!name) {
-        lobbyMsg.textContent = "Lütfen önce adınızı yazın!";
-        return null;
-      }
+      if (!name) { lobbyMsg.textContent = "Lütfen önce adınızı yazın!"; return null; }
       lobbyMsg.textContent = "";
       return name;
     }
-
     function createRoom() {
+      unlockAudio();
       const name = validateName();
       if (!name) return;
-      socket.emit("createRoom", { name, avatar: myAvatar });
+      const saved = getSavedSession();
+      socket.emit("createRoom", { name, avatar: myAvatar, sessionToken: saved?.playerId });
     }
-
     function joinRoom() {
+      unlockAudio();
       const name = validateName();
       if (!name) return;
-      const code = codeInput.value.trim();
-      if (!code) {
-        lobbyMsg.textContent = "Lütfen oda kodunu girin!";
-        return;
-      }
-      socket.emit("joinRoom", { code, name, avatar: myAvatar });
+      const code = codeInput.value.trim().toUpperCase();
+      if (!code) { lobbyMsg.textContent = "Lütfen oda kodunu girin!"; return; }
+      const saved = getSavedSession(code);
+      socket.emit("joinRoom", { code, name, avatar: myAvatar, sessionToken: saved?.playerId });
     }
-
     function copyCode() {
       if (!state) return;
       const shareUrl = `${location.origin}?room=${state.code}`;
       navigator.clipboard?.writeText(`Batak Odası: ${state.code}\nKatıl: ${shareUrl}`);
       alert(`Oda kodu (${state.code}) ve bağlantı linki kopyalandı!`);
     }
-
     function toggleChat() {
       chatOpen = !chatOpen;
       chatDrawer.classList.toggle("open", chatOpen);
@@ -639,7 +571,6 @@
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
     }
-
     function sendChat(e) {
       e.preventDefault();
       if (!state) return;
@@ -648,31 +579,23 @@
       socket.emit("chatMessage", { code: state.code, text });
       chatInput.value = "";
     }
-
     function showBubbleForPlayer(playerId, text) {
       if (!state) return;
       const myIdx = state.players.findIndex((p) => p.id === state.myId);
       const pIdx = state.players.findIndex((p) => p.id === playerId);
       if (myIdx === -1 || pIdx === -1) return;
-
       const pos = positions[(pIdx - myIdx + 4) % 4];
       const bubble = document.getElementById(`bubble-${pos}`);
       if (!bubble) return;
-
       bubble.textContent = text;
       bubble.classList.add("show");
       clearTimeout(bubbleTimers[pos]);
-      bubbleTimers[pos] = setTimeout(() => {
-        bubble.classList.remove("show");
-      }, 4500);
+      bubbleTimers[pos] = setTimeout(() => bubble.classList.remove("show"), 4500);
     }
-
     function appendChatItem(msg) {
       const div = document.createElement("div");
       div.className = "chat-item";
-      const avHtml = msg.avatar
-        ? `<img src="${msg.avatar}" alt="" />`
-        : initials(msg.name);
+      const avHtml = msg.avatar ? `<img src="${msg.avatar}" alt="" />` : initials(msg.name);
       div.innerHTML = `
         <div class="chat-mini-avatar">${avHtml}</div>
         <div>
@@ -684,8 +607,10 @@
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    socket.on("errorMsg", (m) => { lobbyMsg.textContent = m; });
-
+    socket.on("errorMsg", (m) => {
+      if (lobby.style.display !== "none") lobbyMsg.textContent = m;
+      else alert(m);
+    });
     socket.on("chatMessage", (msg) => {
       appendChatItem(msg);
       showBubbleForPlayer(msg.playerId, msg.text);
@@ -695,10 +620,33 @@
         unreadBadge.style.display = "flex";
       }
     });
-
     socket.on("state", (s) => {
+      const trickGrew = s.trick.length > prevTrickLen;
+      const winnerChanged =
+        s.trickWinnerBanner && s.trickWinnerBanner.until !== prevWinnerUntil;
+      const enteredRoundEnd = s.phase === "ROUND_END" && prevPhase !== "ROUND_END";
+
       state = s;
       render();
+
+      if (trickGrew) {
+        unlockAudio();
+        playCardSound();
+      }
+      if (winnerChanged) {
+        unlockAudio();
+        playTrickWinSound(s.trickWinnerBanner.winnerId === s.myId);
+      }
+      if (enteredRoundEnd && s.lastSummary) {
+        unlockAudio();
+        const maxDelta = Math.max(...Object.values(s.lastSummary));
+        const iWonRound = s.lastSummary[s.myId] === maxDelta && maxDelta > 0;
+        playRoundWinSound(iWonRound);
+      }
+
+      prevTrickLen = s.trick.length;
+      prevWinnerUntil = s.trickWinnerBanner ? s.trickWinnerBanner.until : null;
+      prevPhase = s.phase;
     });
 
     function createCardHTML(c, isPlayable = false, playerName = "") {
@@ -722,19 +670,32 @@
       game.style.display = "flex";
       roomCodeText.textContent = state.code;
 
-      const myIdx = state.players.findIndex((p) => p.id === state.myId);
-      const myTurn = state.turnPlayerId === state.myId;
+      const myIdx = Math.max(0, state.players.findIndex((p) => p.id === state.myId));
+      const myTurn = !state.trickWinnerBanner && state.turnPlayerId === state.myId;
+      const isOwner = state.ownerId === state.myId;
 
       trumpDisplay.innerHTML = `Koz: <b style="color:var(--gold)">${state.trump ? suitSym[state.trump] : "-"}</b>`;
       bidDisplay.innerHTML = `İhale: <b style="color:var(--gold)">${state.highestBid || "-"}</b>`;
 
-      if (myTurn) {
-        turnStatusText.textContent = "👉 SIRA SENDE! Ortaya atmak için kartına dokun.";
-        turnStatusText.style.color = "var(--gold)";
+      if (state.trickWinnerBanner) {
+        turnStatusText.textContent = `🏆 Eli alan: ${state.trickWinnerBanner.winnerName}`;
+        turnStatusText.style.color = "#ffe066";
+        centerLabel.textContent = `🏆 ${state.trickWinnerBanner.winnerName}\nELİ ALDI`;
+        centerLabel.classList.add("winner-banner");
       } else {
-        const activeP = state.players.find((p) => p.id === state.turnPlayerId);
-        turnStatusText.textContent = activeP ? `⏳ Sıra Onda: ${activeP.name}` : "⏳ Oyuncular bekleniyor...";
-        turnStatusText.style.color = "#aaa";
+        centerLabel.innerHTML = "BATAK<br>MASASI";
+        centerLabel.classList.remove("winner-banner");
+        if (state.phase === "WAITING") {
+          turnStatusText.textContent = `⏳ Oyuncu bekleniyor (${state.players.length}/4)`;
+          turnStatusText.style.color = "#ccc";
+        } else if (myTurn) {
+          turnStatusText.textContent = "👉 SIRA SENDE!";
+          turnStatusText.style.color = "var(--gold)";
+        } else {
+          const activeP = state.players.find((p) => p.id === state.turnPlayerId);
+          turnStatusText.textContent = activeP ? `⏳ Sıra Onda: ${activeP.name}` : "⏳ Bekleniyor...";
+          turnStatusText.style.color = "#aaa";
+        }
       }
 
       positions.forEach((pos, i) => {
@@ -747,23 +708,27 @@
         const statEl = document.getElementById(`stat-${pos}`);
         const badgeEl = document.getElementById(`badge-${pos}`);
 
+        seatEl.classList.remove("active", "winner", "offline");
+
         if (p) {
-          avEl.innerHTML = p.avatar ? `<img src="${p.avatar}" alt="" />` : initials(p.name);
-          nameEl.textContent = p.name + (p.id === state.declarerId ? " 👑" : "");
+          avEl.innerHTML = p.avatar ? `<img src="${p.avatar}" alt="" />` : (p.isBot ? "🤖" : initials(p.name));
+          const crown = p.id === state.ownerId ? " 🛋️" : (p.id === state.declarerId ? " 👑" : "");
+          const offTag = !p.connected ? " (Kopuk)" : "";
+          nameEl.textContent = p.name + crown + offTag;
           scoreEl.textContent = `${p.score} Puan`;
           statEl.textContent = `El: ${p.wonTricks} / ${p.cardCount}`;
-          if (p.id === state.turnPlayerId) {
+          if (!p.connected) seatEl.classList.add("offline");
+          if (state.trickWinnerBanner?.winnerId === p.id) {
+            seatEl.classList.add("winner");
+          } else if (!state.trickWinnerBanner && p.id === state.turnPlayerId) {
             seatEl.classList.add("active");
             badgeEl.textContent = p.id === state.myId ? "SIRA SENDE" : "DÜŞÜNÜYOR";
-          } else {
-            seatEl.classList.remove("active");
           }
         } else {
           avEl.textContent = "+";
           nameEl.textContent = "Boş Koltuk";
           scoreEl.textContent = "Bekleniyor...";
           statEl.textContent = "-";
-          seatEl.classList.remove("active");
         }
       });
 
@@ -778,34 +743,42 @@
       });
 
       actionsBox.innerHTML = "";
+      if (state.players.length < 4 && isOwner) {
+        actionsBox.style.display = "flex";
+        const botBtn = document.createElement("button");
+        botBtn.textContent = `🤖 Boş Koltukları Botla Doldur (${4 - state.players.length})`;
+        botBtn.onclick = () => { unlockAudio(); socket.emit("fillBotsByOwner", { code: state.code }); };
+        actionsBox.appendChild(botBtn);
+      }
+
       if (state.phase === "BIDDING" && myTurn) {
         actionsBox.style.display = "flex";
         for (let b = Math.max(5, state.highestBid + 1); b <= 13; b++) {
           const btn = document.createElement("button");
           btn.textContent = `İhale ${b}`;
-          btn.onclick = () => socket.emit("bid", { code: state.code, amount: b });
+          btn.onclick = () => { unlockAudio(); socket.emit("bid", { code: state.code, amount: b }); };
           actionsBox.appendChild(btn);
         }
         const pass = document.createElement("button");
         pass.className = "sec-btn";
         pass.textContent = "Pas";
-        pass.onclick = () => socket.emit("bid", { code: state.code, amount: null });
+        pass.onclick = () => { unlockAudio(); socket.emit("bid", { code: state.code, amount: null }); };
         actionsBox.appendChild(pass);
       } else if (state.phase === "TRUMP_SELECTION" && myTurn) {
         actionsBox.style.display = "flex";
         for (const s of ["spades", "hearts", "diamonds", "clubs"]) {
           const btn = document.createElement("button");
           btn.textContent = `Koz ${suitSym[s]}`;
-          btn.onclick = () => socket.emit("selectTrump", { code: state.code, suit: s });
+          btn.onclick = () => { unlockAudio(); socket.emit("selectTrump", { code: state.code, suit: s }); };
           actionsBox.appendChild(btn);
         }
       } else if (state.phase === "ROUND_END") {
         actionsBox.style.display = "flex";
         const btn = document.createElement("button");
         btn.textContent = "Yeni El Dağıt 🔄";
-        btn.onclick = () => socket.emit("nextRound", { code: state.code });
+        btn.onclick = () => { unlockAudio(); socket.emit("nextRound", { code: state.code }); };
         actionsBox.appendChild(btn);
-      } else {
+      } else if (!(state.players.length < 4 && isOwner)) {
         actionsBox.style.display = "none";
       }
 
@@ -816,7 +789,7 @@
         temp.innerHTML = createCardHTML(c, canPlay);
         const cardEl = temp.firstElementChild;
         if (canPlay) {
-          cardEl.onclick = () => socket.emit("playCard", { code: state.code, cardId: c.id });
+          cardEl.onclick = () => { unlockAudio(); socket.emit("playCard", { code: state.code, cardId: c.id }); };
         } else {
           cardEl.style.opacity = "0.7";
         }
