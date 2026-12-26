@@ -13,7 +13,7 @@ app.use(express.static("public"));
 const SUITS = ["spades", "hearts", "diamonds", "clubs"];
 const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 const rooms = {};
-const botTimers = {};
+const roomTimers = {};
 
 function sanitizeAvatar(avatar) {
   if (typeof avatar !== "string") return null;
@@ -44,13 +44,14 @@ function getTrickWinner(trick, trump) {
 }
 
 function clearRoomTimers(code) {
-  if (botTimers[code]) {
-    clearTimeout(botTimers[code]);
-    delete botTimers[code];
+  if (roomTimers[code]) {
+    clearTimeout(roomTimers[code]);
+    delete roomTimers[code];
   }
 }
 
 function startRound(room) {
+  clearRoomTimers(room.code);
   const deck = createDeck();
   room.phase = "BIDDING";
   room.dealerIndex = (room.dealerIndex + 1) % 4;
@@ -144,7 +145,6 @@ function chooseBotCard(room, player) {
   const legal = hand.filter((c) => c.suit === leadSuit);
   const pool = legal.length > 0 ? legal : hand;
 
-  // Mümkünse mevcut eli alacak en küçük kartı, yoksa en küçük kartı at
   const sortedAsc = [...pool].sort((a, b) => a.rank - b.rank);
   const currentBest = getTrickWinner(room.trick, room.trump);
   const currentBestEntry = room.trick.find((t) => t.playerId === currentBest);
@@ -167,7 +167,7 @@ function applyBid(room, playerId, amount) {
   if (!current || current.id !== playerId) return;
 
   if (amount !== null) {
-    if (amount < 5 || amount > 13 || amount <= room.highestBid) return;
+    if (typeof amount !== "number" || amount < 5 || amount > 13 || amount <= room.highestBid) return;
     room.highestBid = amount;
     room.declarerId = playerId;
   }
@@ -175,10 +175,13 @@ function applyBid(room, playerId, amount) {
 
   if (room.bids.length === 4) {
     if (!room.declarerId) {
+      addSystemMessage(room, "Kimse ihale açmadı, kartlar yeniden dağıtıldı.");
       startRound(room);
     } else {
       room.phase = "TRUMP_SELECTION";
       room.turnIndex = room.players.findIndex((p) => p.id === room.declarerId);
+      const decl = room.players[room.turnIndex];
+      addSystemMessage(room, `${decl.name} ihaleyi ${room.highestBid} ile aldı.`);
     }
   } else {
     room.turnIndex = (room.turnIndex + 1) % 4;
@@ -193,6 +196,8 @@ function applyTrump(room, playerId, suit) {
   room.trump = suit;
   room.phase = "TRICK_PLAY";
   room.turnIndex = room.players.findIndex((p) => p.id === room.declarerId);
+  const sym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" }[suit];
+  addSystemMessage(room, `Koz seçildi: ${sym}`);
   emitRoomState(room);
   scheduleBotIfNeeded(room);
 }
@@ -222,7 +227,6 @@ function applyPlayCard(room, playerId, cardId) {
     return;
   }
 
-  // 4. kart atıldı: kazananı 2.5 saniye özel işaretle göster
   const winnerId = getTrickWinner(room.trick, room.trump);
   const winner = room.players.find((p) => p.id === winnerId);
   winner.wonTricks += 1;
@@ -234,7 +238,7 @@ function applyPlayCard(room, playerId, cardId) {
   emitRoomState(room);
 
   clearRoomTimers(room.code);
-  botTimers[room.code] = setTimeout(() => {
+  roomTimers[room.code] = setTimeout(() => {
     room.trick = [];
     room.trickWinnerBanner = null;
 
@@ -270,7 +274,7 @@ function scheduleBotIfNeeded(room) {
   const current = room.players[room.turnIndex];
   if (!current || !current.isBot) return;
 
-  botTimers[room.code] = setTimeout(() => {
+  roomTimers[room.code] = setTimeout(() => {
     if (room.phase === "BIDDING") {
       applyBid(room, current.id, chooseBotBid(room, current));
     } else if (room.phase === "TRUMP_SELECTION") {
@@ -351,7 +355,6 @@ io.on("connection", (socket) => {
       return;
     }
 
-    // Yeniden bağlanma kontrolü
     if (sessionToken) {
       const existing = room.players.find((p) => p.id === sessionToken && !p.isBot);
       if (existing) {
@@ -404,12 +407,10 @@ io.on("connection", (socket) => {
     scheduleBotIfNeeded(room);
   });
 
-  // SADECE MASA SAHİBİ (ownerId) boş koltuklara bot ekleyebilir
   socket.on("fillBotsByOwner", ({ code }) => {
     const room = rooms[(code || "").toUpperCase()];
     if (!room) return;
-    const callerId = socket.data.playerId;
-    if (callerId !== room.ownerId) {
+    if (socket.data.playerId !== room.ownerId) {
       socket.emit("errorMsg", "Bot ekleme yetkisi yalnızca masa sahibindedir.");
       return;
     }
@@ -465,25 +466,25 @@ io.on("connection", (socket) => {
   });
 
   socket.on("bid", ({ code, amount }) => {
-    const room = rooms[code];
+    const room = rooms[(code || "").toUpperCase()];
     if (!room) return;
     applyBid(room, socket.data.playerId, amount);
   });
 
   socket.on("selectTrump", ({ code, suit }) => {
-    const room = rooms[code];
+    const room = rooms[(code || "").toUpperCase()];
     if (!room) return;
     applyTrump(room, socket.data.playerId, suit);
   });
 
   socket.on("playCard", ({ code, cardId }) => {
-    const room = rooms[code];
+    const room = rooms[(code || "").toUpperCase()];
     if (!room) return;
     applyPlayCard(room, socket.data.playerId, cardId);
   });
 
   socket.on("nextRound", ({ code }) => {
-    const room = rooms[code];
+    const room = rooms[(code || "").toUpperCase()];
     if (!room || room.phase !== "ROUND_END") return;
     startRound(room);
     emitRoomState(room);

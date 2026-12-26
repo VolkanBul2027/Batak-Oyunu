@@ -356,6 +356,14 @@
     const rankLbl = { 11: "J", 12: "Q", 13: "K", 14: "A" };
     const isRed = (s) => s === "hearts" || s === "diamonds";
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     // --- Web Audio Ses Motoru ---
     let audioCtx = null;
     let soundEnabled = true;
@@ -593,14 +601,16 @@
       bubbleTimers[pos] = setTimeout(() => bubble.classList.remove("show"), 4500);
     }
     function appendChatItem(msg) {
+      if (msg.id && chatMessages.querySelector(`[data-msg-id="${CSS.escape(msg.id)}"]`)) return;
       const div = document.createElement("div");
       div.className = "chat-item";
-      const avHtml = msg.avatar ? `<img src="${msg.avatar}" alt="" />` : initials(msg.name);
+      if (msg.id) div.dataset.msgId = msg.id;
+      const avHtml = msg.avatar ? `<img src="${escapeHtml(msg.avatar)}" alt="" />` : escapeHtml(initials(msg.name));
       div.innerHTML = `
         <div class="chat-mini-avatar">${avHtml}</div>
         <div>
-          <div class="chat-meta">${msg.name}<span class="chat-time">${msg.time || ""}</span></div>
-          <div>${msg.text}</div>
+          <div class="chat-meta">${escapeHtml(msg.name)}<span class="chat-time">${escapeHtml(msg.time || "")}</span></div>
+          <div>${escapeHtml(msg.text)}</div>
         </div>
       `;
       chatMessages.appendChild(div);
@@ -654,9 +664,9 @@
       const sym = suitSym[c.suit];
       const lbl = rankLbl[c.rank] || c.rank;
       const playableClass = isPlayable ? "playable-card" : "";
-      const tagHTML = playerName ? `<div class="player-tag">${playerName}</div>` : "";
+      const tagHTML = playerName ? `<div class="player-tag">${escapeHtml(playerName)}</div>` : "";
       return `
-        <div class="card ${redClass} ${playableClass}" data-id="${c.id}">
+        <div class="card ${redClass} ${playableClass}" data-id="${escapeHtml(c.id)}">
           <div class="suit-corner">${lbl}<br>${sym}</div>
           <div class="suit-center">${sym}</div>
           <div class="suit-bottom">${lbl}<br>${sym}</div>
@@ -711,7 +721,7 @@
         seatEl.classList.remove("active", "winner", "offline");
 
         if (p) {
-          avEl.innerHTML = p.avatar ? `<img src="${p.avatar}" alt="" />` : (p.isBot ? "🤖" : initials(p.name));
+          avEl.innerHTML = p.avatar ? `<img src="${escapeHtml(p.avatar)}" alt="" />` : (p.isBot ? "🤖" : escapeHtml(initials(p.name)));
           const crown = p.id === state.ownerId ? " 🛋️" : (p.id === state.declarerId ? " 👑" : "");
           const offTag = !p.connected ? " (Kopuk)" : "";
           nameEl.textContent = p.name + crown + offTag;
@@ -742,63 +752,91 @@
         document.getElementById(`played-${posName}`).innerHTML = createCardHTML(t.card, false, p ? p.name : "");
       });
 
+      // Yeniden bağlanmada / ilk açılışta sohbet geçmişini senkronize et
+      if (Array.isArray(state.messages) && state.messages.length) {
+        state.messages.forEach(appendChatItem);
+      }
+
+      // Eline kartları çiz
+      handBox.innerHTML = "";
+      const canPlayCard = state.phase === "TRICK_PLAY" && myTurn;
+      const leadSuit = state.trick[0]?.card?.suit;
+      const hasLead = leadSuit ? (state.myHand || []).some((c) => c.suit === leadSuit) : false;
+
+      (state.myHand || []).forEach((c) => {
+        const legal = !canPlayCard || !hasLead || c.suit === leadSuit;
+        const wrap = document.createElement("div");
+        wrap.innerHTML = createCardHTML(c, canPlayCard && legal);
+        const cardEl = wrap.firstElementChild;
+        if (!legal) cardEl.style.opacity = "0.45";
+        if (canPlayCard && legal) {
+          cardEl.onclick = () => {
+            unlockAudio();
+            socket.emit("playCard", { code: state.code, cardId: c.id });
+          };
+        }
+        handBox.appendChild(cardEl);
+      });
+
+      // Aksiyon paneli
       actionsBox.innerHTML = "";
+      actionsBox.style.display = "none";
+
       if (state.players.length < 4 && isOwner) {
         actionsBox.style.display = "flex";
         const botBtn = document.createElement("button");
         botBtn.textContent = `🤖 Boş Koltukları Botla Doldur (${4 - state.players.length})`;
-        botBtn.onclick = () => { unlockAudio(); socket.emit("fillBotsByOwner", { code: state.code }); };
+        botBtn.onclick = () => {
+          unlockAudio();
+          socket.emit("fillBotsByOwner", { code: state.code });
+        };
         actionsBox.appendChild(botBtn);
       }
 
       if (state.phase === "BIDDING" && myTurn) {
         actionsBox.style.display = "flex";
-        for (let b = Math.max(5, state.highestBid + 1); b <= 13; b++) {
+        const minBid = Math.max(5, (state.highestBid || 0) + 1);
+        for (let b = minBid; b <= 13; b++) {
           const btn = document.createElement("button");
-          btn.textContent = `İhale ${b}`;
-          btn.onclick = () => { unlockAudio(); socket.emit("bid", { code: state.code, amount: b }); };
+          btn.textContent = `${b} İhale`;
+          btn.onclick = () => {
+            unlockAudio();
+            socket.emit("bid", { code: state.code, amount: b });
+          };
           actionsBox.appendChild(btn);
         }
-        const pass = document.createElement("button");
-        pass.className = "sec-btn";
-        pass.textContent = "Pas";
-        pass.onclick = () => { unlockAudio(); socket.emit("bid", { code: state.code, amount: null }); };
-        actionsBox.appendChild(pass);
-      } else if (state.phase === "TRUMP_SELECTION" && myTurn) {
-        actionsBox.style.display = "flex";
-        for (const s of ["spades", "hearts", "diamonds", "clubs"]) {
-          const btn = document.createElement("button");
-          btn.textContent = `Koz ${suitSym[s]}`;
-          btn.onclick = () => { unlockAudio(); socket.emit("selectTrump", { code: state.code, suit: s }); };
-          actionsBox.appendChild(btn);
-        }
-      } else if (state.phase === "ROUND_END") {
-        actionsBox.style.display = "flex";
-        const btn = document.createElement("button");
-        btn.textContent = "Yeni El Dağıt 🔄";
-        btn.onclick = () => { unlockAudio(); socket.emit("nextRound", { code: state.code }); };
-        actionsBox.appendChild(btn);
-      } else if (!(state.players.length < 4 && isOwner)) {
-        actionsBox.style.display = "none";
+        const passBtn = document.createElement("button");
+        passBtn.className = "sec-btn";
+        passBtn.textContent = "Pas";
+        passBtn.onclick = () => {
+          unlockAudio();
+          socket.emit("bid", { code: state.code, amount: null });
+        };
+        actionsBox.appendChild(passBtn);
       }
 
-      handBox.innerHTML = "";
-      const canPlay = state.phase === "TRICK_PLAY" && myTurn;
-      state.myHand.forEach((c) => {
-        const temp = document.createElement("div");
-        temp.innerHTML = createCardHTML(c, canPlay);
-        const cardEl = temp.firstElementChild;
-        if (canPlay) {
-          cardEl.onclick = () => { unlockAudio(); socket.emit("playCard", { code: state.code, cardId: c.id }); };
-        } else {
-          cardEl.style.opacity = "0.7";
+      if (state.phase === "TRUMP_SELECTION" && state.declarerId === state.myId) {
+        actionsBox.style.display = "flex";
+        for (const suit of ["spades", "hearts", "diamonds", "clubs"]) {
+          const btn = document.createElement("button");
+          btn.textContent = `${suitSym[suit]} Koz`;
+          btn.onclick = () => {
+            unlockAudio();
+            socket.emit("selectTrump", { code: state.code, suit });
+          };
+          actionsBox.appendChild(btn);
         }
-        handBox.appendChild(cardEl);
-      });
+      }
 
-      if (Array.isArray(state.messages) && chatMessages.childElementCount !== state.messages.length) {
-        chatMessages.innerHTML = "";
-        state.messages.forEach(appendChatItem);
+      if (state.phase === "ROUND_END") {
+        actionsBox.style.display = "flex";
+        const nextBtn = document.createElement("button");
+        nextBtn.textContent = "Yeni El Başlat";
+        nextBtn.onclick = () => {
+          unlockAudio();
+          socket.emit("nextRound", { code: state.code });
+        };
+        actionsBox.appendChild(nextBtn);
       }
     }
   </script>
