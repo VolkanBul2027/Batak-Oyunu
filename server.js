@@ -72,8 +72,6 @@ function getLegalCards(hand, trick, trump) {
     return hand;
   }
 
-  // Masada koz varsa yer türüne uyan kartta "üste çıkma" zorunluluğu koz kesmez;
-  // masada koz yoksa ve elde yer türünden daha yüksek kart varsa üste çıkmak zorunlu.
   const trumpsOnTable = trumpSuit
     ? trick.filter((t) => normalizeSuit(t.card.suit) === trumpSuit)
     : [];
@@ -310,7 +308,6 @@ function applyPlayCard(room, playerId, cardId) {
         if (p.id === room.declarerId) {
           const b = room.highestBid;
           if (p.wonTricks >= b + 3) {
-            // Yandan Battı: ihale sayısından 3 veya daha fazla el alırsa eksi puan
             deltas[p.id] = -10 * b;
             notes[p.id] = `Yandan Battı (${p.wonTricks}/${b})`;
           } else if (p.wonTricks >= b) {
@@ -568,6 +565,46 @@ io.on("connection", (socket) => {
     startRound(room);
     emitRoomState(room);
     scheduleBotIfNeeded(room);
+  });
+
+  socket.on("leaveRoom", ({ code }) => {
+    const roomCode = (code || socket.data.roomCode || "").toUpperCase();
+    const room = rooms[roomCode];
+    if (!room) return;
+
+    const playerId = socket.data.playerId;
+    const idx = room.players.findIndex((p) => p.id === playerId);
+    if (idx === -1) return;
+
+    const leavingPlayer = room.players[idx];
+    room.players.splice(idx, 1);
+    socket.leave(roomCode);
+    socket.data.roomCode = null;
+
+    if (leavingPlayer.socketId) {
+      io.to(leavingPlayer.socketId).emit("leftRoom");
+    }
+
+    const humanPlayers = room.players.filter((p) => !p.isBot);
+    if (humanPlayers.length === 0) {
+      clearRoomTimers(roomCode);
+      delete rooms[roomCode];
+      return;
+    }
+
+    if (room.ownerId === playerId) {
+      room.ownerId = humanPlayers[0].id;
+    }
+
+    if (room.players.length < 4) {
+      clearRoomTimers(roomCode);
+      room.phase = "WAITING";
+      room.trick = [];
+      room.trickWinnerBanner = null;
+    }
+
+    addSystemMessage(room, `${leavingPlayer.name} masadan ayrıldı.`);
+    emitRoomState(room);
   });
 
   socket.on("disconnect", () => {
