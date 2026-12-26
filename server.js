@@ -15,6 +15,12 @@ const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 const rooms = {};
 const roomTimers = {};
 
+function normalizeSuit(suit) {
+  if (typeof suit !== "string") return null;
+  const s = suit.toLowerCase().trim();
+  return SUITS.includes(s) ? s : null;
+}
+
 function sanitizeAvatar(avatar) {
   if (typeof avatar !== "string") return null;
   if (!avatar.startsWith("data:image/")) return null;
@@ -37,10 +43,51 @@ function createDeck() {
 }
 
 function getTrickWinner(trick, trump) {
-  const leadSuit = trick[0].card.suit;
-  const trumps = trick.filter((p) => p.card.suit === trump);
-  const pool = trumps.length > 0 ? trumps : trick.filter((p) => p.card.suit === leadSuit);
+  if (!Array.isArray(trick) || trick.length === 0) return null;
+  const trumpSuit = normalizeSuit(trump);
+  const leadSuit = normalizeSuit(trick[0].card.suit);
+
+  const trumps = trumpSuit
+    ? trick.filter((p) => normalizeSuit(p.card.suit) === trumpSuit)
+    : [];
+
+  if (trumps.length > 0) {
+    return trumps.reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best)).playerId;
+  }
+
+  const sameLead = trick.filter((p) => normalizeSuit(p.card.suit) === leadSuit);
+  const pool = sameLead.length > 0 ? sameLead : trick;
   return pool.reduce((best, cur) => (cur.card.rank > best.card.rank ? cur : best)).playerId;
+}
+
+function getLegalCards(hand, trick, trump) {
+  if (!Array.isArray(hand) || hand.length === 0) return [];
+  if (!Array.isArray(trick) || trick.length === 0) return hand;
+
+  const trumpSuit = normalizeSuit(trump);
+  const leadSuit = normalizeSuit(trick[0].card.suit);
+  const sameSuitCards = hand.filter((c) => normalizeSuit(c.suit) === leadSuit);
+
+  if (sameSuitCards.length === 0) {
+    return hand;
+  }
+
+  // Masada koz varsa yer türüne uyan kartta "üste çıkma" zorunluluğu koz kesmez;
+  // masada koz yoksa ve elde yer türünden daha yüksek kart varsa üste çıkmak zorunlu.
+  const trumpsOnTable = trumpSuit
+    ? trick.filter((t) => normalizeSuit(t.card.suit) === trumpSuit)
+    : [];
+
+  if (trumpsOnTable.length === 0) {
+    const leadOnTable = trick.filter((t) => normalizeSuit(t.card.suit) === leadSuit);
+    const highestLeadRank = leadOnTable.reduce((m, t) => Math.max(m, t.card.rank), 0);
+    const higherLeadCards = sameSuitCards.filter((c) => c.rank > highestLeadRank);
+    if (higherLeadCards.length > 0) {
+      return higherLeadCards;
+    }
+  }
+
+  return sameSuitCards;
 }
 
 function clearRoomTimers(code) {
@@ -63,6 +110,7 @@ function startRound(room) {
   room.trick = [];
   room.trickNumber = 1;
   room.lastSummary = null;
+  room.roundNotes = null;
   room.trickWinnerBanner = null;
 
   room.players.forEach((p, idx) => {
@@ -87,6 +135,13 @@ function emitRoomState(room) {
 
   for (const p of room.players) {
     if (p.isBot || !p.socketId) continue;
+    const isMyTurn =
+      !room.trickWinnerBanner && room.players[room.turnIndex]?.id === p.id;
+    const legalCardIds =
+      room.phase === "TRICK_PLAY" && isMyTurn
+        ? getLegalCards(p.hand, room.trick, room.trump).map((c) => c.id)
+        : [];
+
     io.to(p.socketId).emit("state", {
       code: room.code,
       phase: room.phase,
@@ -94,6 +149,7 @@ function emitRoomState(room) {
       players: publicPlayers,
       myId: p.id,
       myHand: p.hand,
+      legalCardIds,
       turnPlayerId: room.players[room.turnIndex]?.id || null,
       highestBid: room.highestBid,
       declarerId: room.declarerId,
@@ -102,6 +158,7 @@ function emitRoomState(room) {
       trickNumber: room.trickNumber,
       trickWinnerBanner: room.trickWinnerBanner,
       lastSummary: room.lastSummary,
+      roundNotes: room.roundNotes,
       messages: room.messages || [],
     });
   }
@@ -134,28 +191,29 @@ function chooseBotTrump(player) {
 }
 
 function chooseBotCard(room, player) {
-  const hand = player.hand;
-  if (!hand.length) return null;
+  const legal = getLegalCards(player.hand, room.trick, room.trump);
+  if (!legal.length) return null;
 
   if (room.trick.length === 0) {
-    return hand[hand.length - 1];
+    return legal[legal.length - 1];
   }
 
-  const leadSuit = room.trick[0].card.suit;
-  const legal = hand.filter((c) => c.suit === leadSuit);
-  const pool = legal.length > 0 ? legal : hand;
+  const trumpSuit = normalizeSuit(room.trump);
+  const leadSuit = normalizeSuit(room.trick[0].card.suit);
+  const sortedAsc = [...legal].sort((a, b) => a.rank - b.rank);
 
-  const sortedAsc = [...pool].sort((a, b) => a.rank - b.rank);
-  const currentBest = getTrickWinner(room.trick, room.trump);
-  const currentBestEntry = room.trick.find((t) => t.playerId === currentBest);
-  const currentBestRank =
-    currentBestEntry && currentBestEntry.card.suit === room.trump
-      ? 100 + currentBestEntry.card.rank
-      : currentBestEntry?.card.rank || 0;
+  const currentBestId = getTrickWinner(room.trick, trumpSuit);
+  const currentBestEntry = room.trick.find((t) => t.playerId === currentBestId);
+  const currentBestScore = currentBestEntry
+    ? (normalizeSuit(currentBestEntry.card.suit) === trumpSuit ? 100 : 0) +
+      currentBestEntry.card.rank
+    : 0;
 
   const winners = sortedAsc.filter((c) => {
-    const r = c.suit === room.trump ? 100 + c.rank : c.suit === leadSuit ? c.rank : -1;
-    return r > currentBestRank;
+    const cSuit = normalizeSuit(c.suit);
+    const score =
+      cSuit === trumpSuit ? 100 + c.rank : cSuit === leadSuit ? c.rank : -1;
+    return score > currentBestScore;
   });
 
   return winners.length > 0 ? winners[0] : sortedAsc[0];
@@ -191,12 +249,13 @@ function applyBid(room, playerId, amount) {
 }
 
 function applyTrump(room, playerId, suit) {
+  const cleanSuit = normalizeSuit(suit);
   if (room.phase !== "TRUMP_SELECTION" || room.declarerId !== playerId) return;
-  if (!SUITS.includes(suit)) return;
-  room.trump = suit;
+  if (!cleanSuit) return;
+  room.trump = cleanSuit;
   room.phase = "TRICK_PLAY";
   room.turnIndex = room.players.findIndex((p) => p.id === room.declarerId);
-  const sym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" }[suit];
+  const sym = { spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" }[cleanSuit];
   addSystemMessage(room, `Koz seçildi: ${sym}`);
   emitRoomState(room);
   scheduleBotIfNeeded(room);
@@ -211,10 +270,9 @@ function applyPlayCard(room, playerId, cardId) {
   if (cardIndex === -1) return;
   const card = player.hand[cardIndex];
 
-  if (room.trick.length > 0) {
-    const leadSuit = room.trick[0].card.suit;
-    const hasLead = player.hand.some((c) => c.suit === leadSuit);
-    if (hasLead && card.suit !== leadSuit) return;
+  const legalCards = getLegalCards(player.hand, room.trick, room.trump);
+  if (!legalCards.some((c) => c.id === card.id)) {
+    return;
   }
 
   player.hand.splice(cardIndex, 1);
@@ -247,19 +305,38 @@ function applyPlayCard(room, playerId, cardId) {
       room.turnIndex = room.players.findIndex((p) => p.id === winnerId);
     } else {
       const deltas = {};
+      const notes = {};
       for (const p of room.players) {
         if (p.id === room.declarerId) {
           const b = room.highestBid;
-          deltas[p.id] = p.wonTricks >= b ? 10 * b + (p.wonTricks - b) : -10 * b;
+          if (p.wonTricks >= b + 3) {
+            // Yandan Battı: ihale sayısından 3 veya daha fazla el alırsa eksi puan
+            deltas[p.id] = -10 * b;
+            notes[p.id] = `Yandan Battı (${p.wonTricks}/${b})`;
+          } else if (p.wonTricks >= b) {
+            deltas[p.id] = 10 * b + (p.wonTricks - b);
+            notes[p.id] = `İhale Tamam (${p.wonTricks}/${b})`;
+          } else {
+            deltas[p.id] = -10 * b;
+            notes[p.id] = `Battı (${p.wonTricks}/${b})`;
+          }
         } else if (p.wonTricks === 0) {
           deltas[p.id] = -50;
+          notes[p.id] = "0 El";
         } else {
           deltas[p.id] = p.wonTricks * 10;
+          notes[p.id] = `${p.wonTricks} El`;
         }
         p.score += deltas[p.id];
       }
       room.lastSummary = deltas;
+      room.roundNotes = notes;
       room.phase = "ROUND_END";
+
+      const declarer = room.players.find((p) => p.id === room.declarerId);
+      if (declarer && notes[declarer.id]?.startsWith("Yandan Battı")) {
+        addSystemMessage(room, `⚠️ ${declarer.name} YANDAN BATTI! (${declarer.wonTricks} el / ${room.highestBid} ihale)`);
+      }
     }
     emitRoomState(room);
     scheduleBotIfNeeded(room);
@@ -324,6 +401,7 @@ io.on("connection", (socket) => {
       trickNumber: 0,
       trickWinnerBanner: null,
       lastSummary: null,
+      roundNotes: null,
       messages: [],
       players: [
         {
@@ -382,7 +460,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    const playerId = sessionToken || `p-${Math.random().toString(36).slice(2, 10)}`;
+    const playerId = `p-${Math.random().toString(36).slice(2, 10)}`;
     room.players.push({
       id: playerId,
       socketId: socket.id,
@@ -399,6 +477,7 @@ io.on("connection", (socket) => {
     socket.data.playerId = playerId;
     socket.join(room.code);
     socket.emit("session", { code: room.code, playerId });
+    addSystemMessage(room, `${cleanName} masaya katıldı.`);
 
     if (room.players.length === 4) {
       startRound(room);
@@ -421,7 +500,7 @@ io.on("connection", (socket) => {
     while (room.players.length < 4) {
       const idx = room.players.length;
       room.players.push({
-        id: `bot-${room.code}-${idx}-${Date.now()}`,
+        id: `bot-${room.code}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
         socketId: null,
         connected: true,
         isBot: true,
