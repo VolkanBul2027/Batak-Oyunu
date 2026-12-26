@@ -736,3 +736,207 @@ MASASI</div>
       if (enteredRoundEnd && s.lastSummary) {
         const maxDelta = Math.max(...Object.values(s.lastSummary));
         const iWonRound = s.lastSummary[s.myId] === maxDelta && maxDelta > 0;
+        playRoundWinSound(iWonRound);
+      }
+
+      prevTrickLen = s.trick.length;
+      prevWinnerUntil = s.trickWinnerBanner ? s.trickWinnerBanner.until : null;
+      prevPhase = s.phase;
+    });
+
+    function createCardHTML(c, isPlayable = false, playerName = "") {
+      const redClass = isRed(c.suit) ? "red" : "";
+      const sym = suitSym[c.suit];
+      const lbl = rankLbl[c.rank] || c.rank;
+      const playableClass = isPlayable ? "playable-card" : "";
+      const wrapClass = isPlayable ? "card-wrap playable-wrap" : "card-wrap";
+      const tagHTML = playerName ? `<div class="player-tag">${escapeHtml(playerName)}</div>` : "";
+      return `
+        <div class="${wrapClass}">
+          <div class="card ${redClass} ${playableClass}" data-id="${escapeHtml(c.id)}">
+            <div class="suit-corner"><span>${lbl}</span><span>${sym}</span></div>
+            <div class="suit-center">${sym}</div>
+            <div class="suit-bottom"><span>${lbl}</span><span>${sym}</span></div>
+            ${tagHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      lobby.style.display = "none";
+      game.style.display = "flex";
+      roomCodeText.textContent = state.code;
+
+      const myIdx = Math.max(0, state.players.findIndex((p) => p.id === state.myId));
+      const myTurn = !state.trickWinnerBanner && state.turnPlayerId === state.myId;
+      const isOwner = state.ownerId === state.myId;
+
+      trumpDisplay.innerHTML = `Koz: <b style="color:var(--gold)">${state.trump ? suitSym[state.trump] : "-"}</b>`;
+      bidDisplay.innerHTML = `İhale: <b style="color:var(--gold)">${state.highestBid || "-"}</b>`;
+
+      if (state.trickWinnerBanner) {
+        turnStatusText.textContent = `🏆 Eli alan: ${state.trickWinnerBanner.winnerName}`;
+        turnStatusText.style.color = "#ffe066";
+        centerLabel.textContent = `🏆 ${state.trickWinnerBanner.winnerName}\nELİ ALDI`;
+        centerLabel.classList.add("winner-banner");
+      } else {
+        centerLabel.textContent = "BATAK\nMASASI";
+        centerLabel.classList.remove("winner-banner");
+        if (state.phase === "WAITING") {
+          turnStatusText.textContent = `⏳ Oyuncu bekleniyor (${state.players.length}/4)`;
+          turnStatusText.style.color = "#ccc";
+        } else if (myTurn) {
+          turnStatusText.textContent = "👉 SIRA SENDE!";
+          turnStatusText.style.color = "var(--gold)";
+        } else {
+          const activeP = state.players.find((p) => p.id === state.turnPlayerId);
+          turnStatusText.textContent = activeP ? `⏳ Sıra Onda: ${activeP.name}` : "⏳ Bekleniyor...";
+          turnStatusText.style.color = "#aaa";
+        }
+      }
+
+      positions.forEach((pos, i) => {
+        const pIdx = (myIdx + i) % 4;
+        const p = state.players[pIdx];
+        const seatEl = document.getElementById(`seat-${pos}`);
+        const avEl = document.getElementById(`avatar-${pos}`);
+        const nameEl = document.getElementById(`name-${pos}`);
+        const scoreEl = document.getElementById(`score-${pos}`);
+        const statEl = document.getElementById(`stat-${pos}`);
+        const badgeEl = document.getElementById(`badge-${pos}`);
+
+        seatEl.classList.remove("active", "winner", "offline");
+
+        if (p) {
+          avEl.innerHTML = p.avatar ? `<img src="${escapeHtml(p.avatar)}" alt="" />` : (p.isBot ? "🤖" : escapeHtml(initials(p.name)));
+          const crown = p.id === state.ownerId ? " 🛋️" : (p.id === state.declarerId ? " 👑" : "");
+          const offTag = !p.connected ? " (Kopuk)" : "";
+          nameEl.textContent = p.name + crown + offTag;
+          scoreEl.textContent = `${p.score} Puan`;
+          statEl.textContent = `El: ${p.wonTricks} / ${p.cardCount}`;
+          if (!p.connected) seatEl.classList.add("offline");
+          if (state.trickWinnerBanner?.winnerId === p.id) {
+            seatEl.classList.add("winner");
+          } else if (!state.trickWinnerBanner && p.id === state.turnPlayerId) {
+            seatEl.classList.add("active");
+            badgeEl.textContent = p.id === state.myId ? "SIRA SENDE" : "DÜŞÜNÜYOR";
+          }
+        } else {
+          avEl.textContent = "+";
+          nameEl.textContent = "Boş Koltuk";
+          scoreEl.textContent = "Bekleniyor...";
+          statEl.textContent = "-";
+        }
+      });
+
+      ["north", "west", "east", "south"].forEach((pos) => {
+        document.getElementById(`played-${pos}`).innerHTML = "";
+      });
+      state.trick.forEach((t) => {
+        const pIdx = state.players.findIndex((x) => x.id === t.playerId);
+        const p = state.players[pIdx];
+        const posName = positions[(pIdx - myIdx + 4) % 4];
+        document.getElementById(`played-${posName}`).innerHTML = createCardHTML(t.card, false, p ? p.name : "");
+      });
+
+      if (Array.isArray(state.messages) && state.messages.length) {
+        state.messages.forEach(appendChatItem);
+      }
+
+      if (state.phase === "ROUND_END" && state.lastSummary) {
+        summaryBox.style.display = "flex";
+        summaryBox.innerHTML = state.players.map((p) => {
+          const delta = state.lastSummary[p.id] ?? 0;
+          const note = state.roundNotes?.[p.id] || "";
+          const sign = delta > 0 ? `+${delta}` : `${delta}`;
+          const color = delta >= 0 ? "#a4f4b2" : "#ff6b6b";
+          return `<div class="summary-chip"><b>${escapeHtml(p.name)}</b>: <span style="color:${color}">${sign}</span> (${escapeHtml(note)})</div>`;
+        }).join("");
+      } else {
+        summaryBox.style.display = "none";
+        summaryBox.innerHTML = "";
+      }
+
+      handBox.innerHTML = "";
+      const canPlayCard = state.phase === "TRICK_PLAY" && myTurn;
+      const legalSet = new Set(state.legalCardIds || []);
+
+      (state.myHand || []).forEach((c) => {
+        const legal = !canPlayCard || legalSet.has(c.id);
+        const wrap = document.createElement("div");
+        wrap.innerHTML = createCardHTML(c, canPlayCard && legal);
+        const cardWrap = wrap.firstElementChild;
+        if (!legal) cardWrap.style.opacity = "0.45";
+        if (canPlayCard && legal) {
+          cardWrap.onclick = () => {
+            unlockAudio();
+            socket.emit("playCard", { code: state.code, cardId: c.id });
+          };
+        }
+        handBox.appendChild(cardWrap);
+      });
+
+      actionsBox.innerHTML = "";
+      actionsBox.style.display = "none";
+
+      if (state.players.length < 4 && isOwner) {
+        actionsBox.style.display = "flex";
+        const botBtn = document.createElement("button");
+        botBtn.textContent = `🤖 Boş Koltukları Botla Doldur (${4 - state.players.length})`;
+        botBtn.onclick = () => {
+          unlockAudio();
+          socket.emit("fillBotsByOwner", { code: state.code });
+        };
+        actionsBox.appendChild(botBtn);
+      }
+
+      if (state.phase === "BIDDING" && myTurn) {
+        actionsBox.style.display = "flex";
+        const minBid = Math.max(5, (state.highestBid || 0) + 1);
+        for (let b = minBid; b <= 13; b++) {
+          const btn = document.createElement("button");
+          btn.textContent = `${b} İhale`;
+          btn.onclick = () => {
+            unlockAudio();
+            socket.emit("bid", { code: state.code, amount: b });
+          };
+          actionsBox.appendChild(btn);
+        }
+        const passBtn = document.createElement("button");
+        passBtn.className = "sec-btn";
+        passBtn.textContent = "Pas";
+        passBtn.onclick = () => {
+          unlockAudio();
+          socket.emit("bid", { code: state.code, amount: null });
+        };
+        actionsBox.appendChild(passBtn);
+      }
+
+      if (state.phase === "TRUMP_SELECTION" && state.declarerId === state.myId) {
+        actionsBox.style.display = "flex";
+        for (const suit of ["spades", "hearts", "diamonds", "clubs"]) {
+          const btn = document.createElement("button");
+          btn.textContent = `${suitSym[suit]} Koz`;
+          btn.onclick = () => {
+            unlockAudio();
+            socket.emit("selectTrump", { code: state.code, suit });
+          };
+          actionsBox.appendChild(btn);
+        }
+      }
+
+      if (state.phase === "ROUND_END") {
+        actionsBox.style.display = "flex";
+        const nextBtn = document.createElement("button");
+        nextBtn.textContent = "Yeni El Başlat";
+        nextBtn.onclick = () => {
+          unlockAudio();
+          socket.emit("nextRound", { code: state.code });
+        };
+        actionsBox.appendChild(nextBtn);
+      }
+    }
+  </script>
+</body>
+</html>
